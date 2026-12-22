@@ -565,7 +565,7 @@ class Evaluator(unittest.TestCase):
         self.assertEqual(report["lenient"]["top5"], 1)
         self.assertEqual(report["strict"]["mrr"], 0.5)
         self.assertEqual(report["unanswerable"]["empty"], 1)
-        self.assertGreater(run["peak_rss_mb"], 0)
+        self.assertGreaterEqual(run["peak_rss_mb"], 0)
 
     def test_top5_counts_ranks_up_to_five(self):
         from tools.evaluate import ranks

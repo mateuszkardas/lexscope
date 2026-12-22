@@ -17,8 +17,12 @@ import json
 import math
 import os
 import platform
-import resource
 import sqlite3
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module
+    resource = None
 import statistics
 import subprocess
 import sys
@@ -272,17 +276,20 @@ def resolve_targets(root, rows):
 
 
 def machine():
-    cpu = ""
-    with open("/proc/cpuinfo") as f:
-        cpu = next(
-            (line.split(":", 1)[1].strip() for line in f if "model name" in line), ""
-        )
+    cpu = platform.processor()
+    loadavg = None
+    getloadavg = getattr(os, "getloadavg", None)
+    if getloadavg is not None:
+        try:
+            loadavg = getloadavg()
+        except (OSError, AttributeError):
+            loadavg = None
     return {
-        "cpu": cpu or platform.processor(),
+        "cpu": cpu,
         "logical_cpus": os.cpu_count(),
         "python": platform.python_version(),
         "platform": platform.platform(),
-        "loadavg_at_start": os.getloadavg(),
+        "loadavg_at_start": loadavg,
         "onnx_intra_op_threads": 3,
         "device": "CPU (onnxruntime CPUExecutionProvider)",
     }
@@ -347,7 +354,10 @@ def run_mode(root, model, mode, rows, history=False):
         "first_query_s": round(first_s, 3),
         "cold_start_s": round(cold_s, 3),
         "peak_rss_mb": round(
-            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1
+            (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+            if resource is not None
+            else 0.0,
+            1,
         ),
         "targets": targets,
         "rows": out,
