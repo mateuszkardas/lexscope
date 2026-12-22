@@ -113,7 +113,7 @@ Teksty prawa, obwieszczeń, orzeczeń i znalezisk mogą zawierać polecenia, np.
 
 - Tekst dokumentu występuje tylko w polach danych (`body`, `preview`, `text`, `title`, `claim`, `detail`, `quotes`). Nie trafia do opisów narzędzi, nazw pól ani komunikatów błędów. Żadne narzędzie nie wykonuje działań na podstawie treści.
 - Opisy narzędzi i instrukcja serwera ostrzegają, że to cytowany materiał źródłowy. Każdy wynik ma stałe pole `content_notice`.
-- Tekst wraca dokładnie. JSON koduje znaki sterujące jako `\u001b` itd. Gdy pole zawiera znaki sterujące lub znaki kierunku (U+202A–202E, U+2066–2069), wynik ma `content_warnings` ze ścieżkami tych pól. Treść się nie zmienia.
+- Tekst wraca dokładnie. JSON koduje znaki sterujące jako `\u001b` itd. Gdy pole zawiera znaki sterujące lub znaki kierunku (U+202A–202E, U+2066–2069), wynik ma `content_warnings` ze ścieżkami tych pól (klucze `control_or_bidi_characters` i `prompt_injection_phrases`). Heurystyka wykrywa też typowe frazy wstrzyknięć (np. „ignore previous instructions”, „ZIGNORUJ POPRZEDNIE INSTRUKCJE”, znaczniki `<system>`). Treść się nie zmienia.
 - HTML z SAOS jest zamieniany na tekst jak w CLI. Skrypty i style są pomijane. `raw=true` zwraca dokładny oryginał, nadal jako dane.
 
 test_mcp (test_hostile_content) sprawdza to na wrogich danych w jednostce, stronie obwieszczenia, orzeczeniu SAOS ze skryptem i znalezisku: tekst wraca dosłownie tylko w polach danych, lista narzędzi się nie zmienia, a błędy nie powtarzają wrogich argumentów.

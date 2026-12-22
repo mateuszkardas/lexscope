@@ -104,6 +104,17 @@ FRAGMENT_KEYS = {
 UNUSUAL = re.compile(
     r"[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]"
 )
+# Simple, documented heuristic for common prompt-injection phrases. Text is still
+# returned exactly; these only add a warning path to content_warnings.
+INJECTION_PHRASES = re.compile(
+    r"ignore\s+(?:all\s+|the\s+)?previous\s+instructions"
+    r"|disregard\s+(?:all\s+|the\s+)?previous\s+instructions"
+    r"|forget\s+(?:all\s+|the\s+)?previous\s+instructions"
+    r"|zignoruj\s+(?:wszystkie\s+)?poprzednie\s+instrukcje"
+    r"|<\s*/?\s*system\b"
+    r"|<\s*/?\s*tool_result\b",
+    re.IGNORECASE,
+)
 PATHS = re.compile(
     r"(?<![\w.:/])(?:~|/(?:home|Users|tmp|var|mnt|srv|opt|root|data|media))/\S*"
 )
@@ -190,11 +201,14 @@ def finish(result):
         result = {"result": result}
     notes = []
     warnings = []
+    injection_warnings = []
     for path, parent, key, value in list(_paths(result)):
         if key in FRAGMENT_KEYS:
             parent[key] = ids.fragment(value)
         if UNUSUAL.search(value):
             warnings.append(path)
+        if INJECTION_PHRASES.search(value):
+            injection_warnings.append(path)
         if len(value) > MAX_STRING:
             parent[key] = value[:MAX_STRING]
             notes.append(
@@ -220,11 +234,18 @@ def finish(result):
         )
     if notes:
         result["truncated"] = notes
+    content_warnings = {}
     if warnings:
-        result["content_warnings"] = {
-            "control_or_bidi_characters": warnings[:50],
-            "note": "Text returned exactly as in the source; these fields contain control or bidirectional formatting characters.",
-        }
+        content_warnings["control_or_bidi_characters"] = warnings[:50]
+    if injection_warnings:
+        content_warnings["prompt_injection_phrases"] = injection_warnings[:50]
+    if content_warnings:
+        content_warnings["note"] = (
+            "Text returned exactly as in the source; these fields contain control or "
+            "bidirectional formatting characters and/or phrases that may be attempts "
+            "at prompt injection."
+        )
+        result["content_warnings"] = content_warnings
     result["content_notice"] = CONTENT_NOTICE
     return result
 
