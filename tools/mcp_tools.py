@@ -106,6 +106,7 @@ UNUSUAL = re.compile(
 )
 PATHS = re.compile(
     r"(?<![\w.:/])(?:~|/(?:home|Users|tmp|var|mnt|srv|opt|root|data|media))/\S*"
+    r"|(?<![\w.:])(?:[A-Za-z]:[\\/]\S*|\\\\\S+)"
 )
 
 

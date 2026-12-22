@@ -183,6 +183,26 @@ def keys(value):
             yield from keys(v)
 
 
+class ErrorPathRedaction(unittest.TestCase):
+    def test_windows_paths_are_redacted(self):
+        from tools.mcp_tools import classify_error
+
+        cases = {
+            r"Nie można otworzyć C:\Users\anna\Documents\sprawa.txt": "anna",
+            r"Brak pliku \\serwer\dane\akta\umowa.pdf": "serwer",
+            "Brak pliku C:/Users/anna/plik.txt": "anna",
+            "Błąd w C:\\Users\\anna\\plik.txt": "anna",
+        }
+        for text, secret in cases.items():
+            with self.subTest(text=text):
+                code, message = classify_error(ValueError(text))
+                self.assertEqual(code, "invalid_argument")
+                self.assertNotIn(secret, message)
+                self.assertIn("<path>", message)
+        _, plain = classify_error(ValueError("Zły identyfikator jednostki"))
+        self.assertEqual(plain, "Zły identyfikator jednostki")
+
+
 class Session:
     """One MCP server over stdio; call() asserts success, error() returns the code."""
 
