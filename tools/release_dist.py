@@ -677,8 +677,12 @@ def _zip_tree(path):
                 raise ReleaseRefused(f"{Path(path).name}: unsafe member {name!r}")
             tops.add(parts[0])
             rel = "/".join(parts[1:])
-            if info.is_dir() or not rel or _skip(rel):
+            if info.is_dir() or not rel:
                 continue
+            if _skip(rel):
+                raise ReleaseRefused(
+                    f"{Path(path).name}: member outside the source tree {name!r}"
+                )
             h = hashlib.sha256()
             with z.open(info) as f:
                 while chunk := f.read(1 << 20):

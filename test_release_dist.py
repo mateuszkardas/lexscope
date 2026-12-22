@@ -12,9 +12,11 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
@@ -348,6 +350,28 @@ class TestLocalFolder(Base):
         self.assertEqual(
             acts["sizes"]["transfer"]["bytes"], m["components"]["acts"]["size"]
         )
+
+    def test_source_verify_refuses_a_zip_member_outside_the_source_tree(self):
+        code = self.tmp / "kod"
+        (code / "tools").mkdir(parents=True)
+        (code / "lexscope.py").write_text("print('ok')\n", encoding="utf-8")
+        (code / "tools" / "a.py").write_text("x = 1\n", encoding="utf-8")
+        folder = self.tmp / "wydanie"
+        folder.mkdir()
+        pk.build(
+            FIX["r1"], "acts", folder / f"lexscope-acts-{V1}.tar", V1,
+            sign_key=FIX["key_path"],
+        )  # fmt: skip
+        zpath = folder / f"lexscope-{V1}-source.zip"
+        rd.build_source_zip(code, V1, zpath)
+        rd.build_manifest(folder, V1, FIX["key_path"], folder, source_zip=zpath)
+        rel = rd.open_local(folder, pk.Trust.from_config(True, [FIX["hex"]]))
+        extra = self.tmp / "extra.zip"
+        shutil.copy(zpath, extra)
+        with zipfile.ZipFile(extra, "a") as z:
+            z.writestr(f"lexscope-{V1}/.venv/Scripts/python.exe", b"x")
+        with self.assertRaises(pk.Refused):
+            rd.source_verify(rel, extra)
 
     def test_text_plan_shows_the_release_and_the_test_label(self):
         code, out, _ = run(
