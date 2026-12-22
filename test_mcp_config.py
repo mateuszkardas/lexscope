@@ -224,6 +224,26 @@ class CodexToml(TempHome):
         self.assertNotIn("/old/python", text)
         self.assertTrue(r["backup"].endswith(mc.BACKUP + "T1"))
 
+    def test_update_accepts_crlf(self):
+        # Windows editors (and some tools) save config.toml with CRLF line endings.
+        crlf = (
+            'model = "m"\r\n'
+            "\r\n"
+            "[mcp_servers.lexscope]\r\n"
+            'command = "/old/python"\r\n'
+            "args = []\r\n"
+            "\r\n"
+            "[profiles.fast]\r\n"
+            'model = "other-model"\r\n'
+        )
+        self.path.write_bytes(crlf.encode("utf-8"))
+        r = mc.write("codex", self.entry, self.path, stamp="T1")
+        self.assertEqual(r["status"], "written")
+        doc = tomllib.loads(self.path.read_text(encoding="utf-8"))
+        self.assertEqual(doc["mcp_servers"]["lexscope"], self.entry)
+        self.assertEqual(doc["profiles"], {"fast": {"model": "other-model"}})
+        self.assertEqual(doc["model"], "m")
+
     def assert_refused(self, content, code):
         self.path.write_text(content, encoding="utf-8")
         listing = self.files(self.path.parent)

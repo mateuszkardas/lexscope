@@ -234,7 +234,7 @@ def _header(name):
     n = re.escape(name)
     return re.compile(
         rf"^[ \t]*\[[ \t]*mcp_servers[ \t]*\.[ \t]*(?:{n}|\"{n}\"|'{n}')[ \t]*\]"
-        r"[ \t]*(?:#.*)?$",
+        r"[ \t]*(?:#.*)?\r?$",
         re.MULTILINE,
     )
 
