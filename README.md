@@ -134,7 +134,7 @@ Każda paczka ma katalog `LICENSES/` z zakresem, źródłem, datą i wymaganymi 
 
 ## Prywatność
 
-LexScope nie wysyła Twoich zapytań nigdzie i nie otwiera portu sieciowego. Sieć jest potrzebna tylko do instalacji i aktualizacji (GitHub, pakiety Pythona), synchronizacji i sprawdzania zmian (eli.gov.pl, bez treści pytań), opcjonalnego modelu, JuDDGES oraz `eli-source --online`. Model Qwen działa w Ollamie wyłącznie przez adres lokalny 127.0.0.1. Asystent AI wysyła jednak treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu, według jego zasad.
+LexScope nie wysyła Twoich zapytań nigdzie i nie otwiera portu sieciowego poza lokalną przeglądarką `web` (tylko 127.0.0.1, na czas jej działania). Sieć jest potrzebna tylko do instalacji i aktualizacji (GitHub, pakiety Pythona), synchronizacji i sprawdzania zmian (eli.gov.pl, bez treści pytań), opcjonalnego modelu, JuDDGES oraz `eli-source --online`. Model Qwen działa w Ollamie wyłącznie przez adres lokalny 127.0.0.1. Asystent AI wysyła jednak treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu, według jego zasad.
 
 ## Dokumentacja
 

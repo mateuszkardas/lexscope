@@ -50,7 +50,7 @@ Ten plik opisuje te same kroki dla osoby, która woli wpisać polecenia sama. Go
 | Sieć | instalacja: ok. 250 MB (kod ok. 2 MB, narzędzia ok. 60 MB, akty ok. 188 MB, znaleziska ok. 0,5 MB); aktualizacja programu ok. 60 MB, a gdy zmienia się baza (przejście z beta.3 lub starszej) ok. 250 MB; synchronizacja prawa na żądanie, zwykle kilkadziesiąt MB z eli.gov.pl |
 | Koszt | bezpłatnie, bez kont i płatnych API |
 
-**Co wychodzi z komputera.** LexScope nie wysyła zapytań i nie otwiera portu. Instalacja i aktualizacja pobierają kod i paczki danych z GitHub, uv z GitHub, Pythona i pakiety przez uv (PyPI, python-build-standalone). Sprawdzenie zmian i synchronizacja pytają wyłącznie eli.gov.pl i nie wysyłają treści Twoich pytań. Asystent AI wysyła treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu.
+**Co wychodzi z komputera.** LexScope nie wysyła zapytań i nie otwiera portu poza lokalną przeglądarką `web` (tylko 127.0.0.1, na czas jej działania). Instalacja i aktualizacja pobierają kod i paczki danych z GitHub, uv z GitHub, Pythona i pakiety przez uv (PyPI, python-build-standalone). Sprawdzenie zmian i synchronizacja pytają wyłącznie eli.gov.pl i nie wysyłają treści Twoich pytań. Asystent AI wysyła treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu.
 
 ## Gdzie trafia instalacja
 
