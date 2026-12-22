@@ -191,7 +191,9 @@ def make_base(target, acts=BASE_ACTS):
             pdf = fake_pdf(text)
             pdf_sha = hashlib.sha256(pdf).hexdigest()
             text_sha = hashlib.sha256(text.encode()).hexdigest()
-            (rel / "texts" / f"{name}.txt").write_text(text)
+            (rel / "texts" / f"{name}.txt").write_text(
+                text, encoding="utf-8", newline="\n"
+            )
             src = f"{name}-{variant}.pdf"
             manifest.append(
                 {
@@ -269,6 +271,21 @@ def make_base(target, acts=BASE_ACTS):
     retrieval.index(rel)
     (Path(target) / "releases" / "ACTIVE").write_text("r1\n")
     return rel
+
+
+class FixtureTextTests(unittest.TestCase):
+    """Text files on disk must match the sha256 declared for them in the manifest."""
+
+    def test_texts_match_manifest_sha256(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rel = make_base(Path(tmp))
+            lines = (rel / "texts" / "manifest.jsonl").read_text(encoding="utf-8")
+            rows = [json.loads(line) for line in lines.splitlines()]
+            self.assertTrue(rows)
+            for r in rows:
+                with self.subTest(eli=r["eli"]):
+                    raw = (rel / "texts" / r["file"]).read_bytes()
+                    self.assertEqual(hashlib.sha256(raw).hexdigest(), r["sha256"])
 
 
 class FakeEli:
