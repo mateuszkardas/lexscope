@@ -474,6 +474,7 @@ class McpTools(unittest.IsolatedAsyncioTestCase):
                 ("list_units", {"eli": "DU/1997/483", "offset": -1}),
                 ("find_units", {"query": "sport", "limit": 51}),
                 ("find_units", {"query": "sport", "offset": 50}),
+                ("find_units", {"query": "sport", "offset": 49, "limit": 2}),
                 ("search_law", {"query": "sport", "limit": 31}),
                 ("list_findings", {"limit": 101}),
                 ("unit_references", {"unit_id": "DU/1997/483:art-1", "limit": 101}),
@@ -524,7 +525,7 @@ class McpTools(unittest.IsolatedAsyncioTestCase):
             past = await s.call("list_units", eli="DU/1997/483", offset=244)
             self.assertEqual((past["units"], past["has_more"]), ([], False))
             query = "Rzeczypospolitej"
-            hits = await self.collect(s, "find_units", "results", lambda u: u["unit_id"], 7, query=query, mode="text")  # fmt: skip
+            hits = await self.collect(s, "find_units", "results", lambda u: u["unit_id"], 5, query=query, mode="text")  # fmt: skip
             ranked = explorer.find(query, 50, "text")["results"]
             self.assertEqual(hits, [u["unit_id"] for u in ranked])
             exact = await s.call("find_units", query=query, mode="text", limit=len(ranked))  # fmt: skip
