@@ -302,5 +302,12 @@ class InstallDoc(unittest.TestCase):
         )
 
 
+class Tutorial(unittest.TestCase):
+    def test_tutorial_names_the_current_release(self):
+        text = (ROOT / "TUTORIAL.md").read_text(encoding="utf-8")
+        tags = set(re.findall(r"v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?", text))
+        self.assertEqual(tags, {ver.TAG})
+
+
 if __name__ == "__main__":
     unittest.main()

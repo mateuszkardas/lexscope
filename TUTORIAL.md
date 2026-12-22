@@ -7,12 +7,12 @@ Około 15 minut, z czego większość to pobieranie i budowa indeksu. Zakładamy
 ```sh
 uv sync --locked
 $P lexscope.py doctor
-$P lexscope.py setup --target data --profile basic --release-tag v0.1.0-beta.1 \
+$P lexscope.py setup --target data --profile basic --release-tag v0.1.0-beta.4 \
   --release-download --dev --dev-trust-key KLUCZ --non-interactive
 $P lexscope.py setup --verify --target data
 ```
 
-`KLUCZ` to testowy klucz publiczny z opisu wydania (beta jest podpisana kluczem testowym). Albo uruchom sam `setup --release-tag v0.1.0-beta.1 --dev --dev-trust-key KLUCZ` i odpowiedz na pytania kreatora.
+`KLUCZ` to testowy klucz publiczny z opisu wydania (beta jest podpisana kluczem testowym). Albo uruchom sam `setup --release-tag v0.1.0-beta.4 --dev --dev-trust-key KLUCZ` i odpowiedz na pytania kreatora.
 
 ## 2. Pierwsze pytanie: art. 1 Konstytucji
 
