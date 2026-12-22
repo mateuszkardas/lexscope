@@ -7,8 +7,9 @@ stem prefix or, when Morfeusz is installed, by an inflected form. Ranking prefer
 in this order: the act's own name equal to the query, the name starting with the
 query, the query inside the name, then only elsewhere in the title; acts that are
 not amending or implementing acts; statutes and codes before regulations when the
-query does not ask for a regulation; shorter titles; older acts (the original
-before later acts with the same name).
+query does not ask for a regulation; the act whose own name is closest in length to
+the query; the newer year (the latest act of a name is the one in force, not the
+original); shorter titles.
 """
 
 import re
@@ -181,9 +182,7 @@ class TitleIndex:
             kind_rank = KIND_RANK.get(row["kind"], 3)
             if want == "regulation":
                 kind_rank = 0 if row["kind"] == "regulation" else 1
-            year = (
-                int(row["eli"].split("/")[1]) if ELI.match(fold(row["eli"])) else 9999
-            )
+            year = int(row["eli"].split("/")[1]) if ELI.match(fold(row["eli"])) else 0
             scored.append(
                 (
                     (
@@ -192,8 +191,9 @@ class TitleIndex:
                         level,
                         row["derived"],
                         kind_rank,
+                        len(row["name_words"]),
+                        -year,  # newest first (unknown year 0 last)
                         len(row["title"]),
-                        year,
                         row["eli"],
                     ),
                     row,

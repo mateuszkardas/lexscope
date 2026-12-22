@@ -217,6 +217,20 @@ class TitleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.index.search("kc", 0)
 
+    def test_newer_act_before_older_with_the_same_name(self):
+        # The newest act with a given name is the one in force, even when the
+        # older title is shorter (before this change "prawo bankowe" listed the
+        # repealed 1975 act first). The titles below are synthetic.
+        index = TitleIndex(
+            {
+                "DU/1975/108": "Ustawa z dnia 1 stycznia 1975 r. - Prawo bankowe.",
+                "DU/1997/939": "Ustawa z dnia 29 sierpnia 1997 r. - Prawo bankowe.",
+            }
+        )
+        found = index.search("prawo bankowe", 2)["results"]
+        self.assertEqual([r["eli"] for r in found], ["DU/1997/939", "DU/1975/108"])
+        self.assertEqual([r["year"] for r in found], ["1997", "1975"])
+
     def test_evaluate(self):
         result = evaluate(
             self.index,
