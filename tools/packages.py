@@ -378,6 +378,16 @@ class Trust:
 # Reading packages: names and member types before anything else ------------------------
 
 
+_WINDOWS_RESERVED_NAMES = {
+    "CON",
+    "PRN",
+    "AUX",
+    "NUL",
+    *(f"COM{i}" for i in range(1, 10)),
+    *(f"LPT{i}" for i in range(1, 10)),
+}
+
+
 def check_name(name):
     """Refuse a member name that could leave the target or collide (Refused)."""
     if not isinstance(name, str) or not name or len(name) > 4096:
@@ -389,6 +399,14 @@ def check_name(name):
         or re.match(r"^[A-Za-z]:", name)
     )
     parts = name.rstrip("/").split("/")
+    for part in parts:
+        if ":" in part or part.endswith((".", " ")):
+            bad = True
+            break
+        stem = part.split(".", 1)[0] if "." in part else part
+        if stem.upper() in _WINDOWS_RESERVED_NAMES:
+            bad = True
+            break
     if bad or any(p in ("", ".", "..") or len(p) > 255 for p in parts):
         raise Refused(f"unsafe path in package: {name!r}")
     return "/".join(parts)

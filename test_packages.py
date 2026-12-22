@@ -523,6 +523,41 @@ class TestRefusals(Base):
             self.install(folded)
         self.assert_untouched()
 
+    def test_check_name_refuses_windows_unsafe_names(self):
+        import tools.packages as pk
+
+        bad = [
+            "notes.txt:stream",
+            "payload/notes.txt:stream",
+            "same.txt.",
+            "same.txt ",
+            "CON",
+            "con.txt",
+            "NUL",
+            "COM1",
+            "com9.log",
+            "PRN",
+            "AUX",
+            "LPT1",
+            "a/b:c",
+            "dir/CON",
+            "trailing./x",
+        ]
+        for name in bad:
+            with self.subTest(name=name), self.assertRaises(pk.Refused):
+                pk.check_name(name)
+        good = [
+            "notes.txt",
+            "payload/foo.txt",
+            "a/b",
+            "com10.txt",
+            "context.txt",
+            "CONSOLE.txt",
+        ]
+        for name in good:
+            with self.subTest(name=name):
+                self.assertEqual(pk.check_name(name), name)
+
     def test_symlink_in_directory_package(self):
         folder = self.tmp / "dir-pkg"
         build("r1", "acts", "1", folder, fmt="dir")
